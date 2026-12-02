@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.." && . lib/env.sh
 require_cluster
 
 say "NooBaa object storage (OpenShift Data Foundation, standalone Multicloud Object Gateway)"
+# a fresh ODF install brings the StorageCluster CRD with its sub-operators, after the ODF CSV is ready
+wait_until 600 oc wait crd/storageclusters.ocs.openshift.io --for=condition=Established --timeout=10s >/dev/null 2>&1 \
+  || die "StorageCluster CRD not established after 10 minutes: oc get csv -n openshift-storage"
 if [ -z "$(oc get storagecluster -n openshift-storage -o name 2>/dev/null)" ] || ours storagecluster ocs-storagecluster -n openshift-storage; then
   oc apply -f manifests/02-storage/mcg.yaml >/dev/null
 else
