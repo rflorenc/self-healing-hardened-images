@@ -1,0 +1,43 @@
+# runs setup.sh from the ordered revision; Argo CD re-runs it on every sync, setup.sh is safe to re-run
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: setup
+  namespace: {{ .Values.component.namespace }}
+  labels:
+    demo.redhat.com/application: "self-healing-images"
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: {{ .Values.activeDeadlineSeconds }}
+  template:
+    spec:
+      serviceAccountName: installer
+      restartPolicy: Never
+      containers:
+        - name: setup
+          image: {{ .Values.image }}
+          env:
+            - {name: HOME, value: /tmp/home}
+            - {name: KUBECONFIG, value: /tmp/home/kubeconfig}
+            - {name: REPO_URL, value: {{ .Values.gitops.repoURL | quote }}}
+            - {name: REPO_REVISION, value: {{ .Values.gitops.revision | quote }}}
+            - {name: USERINFO_NS, value: {{ .Values.component.namespace | quote }}}
+          command: [/bin/bash, -c]
+          args:
+            - |
+              set -euo pipefail
+              mkdir -p "$HOME/bin" && export PATH="$HOME/bin:$PATH"
+              curl -sSf http://downloads.openshift-console.svc.cluster.local/amd64/linux/oc.tar | tar -x -C "$HOME/bin" oc
+              sa=/var/run/secrets/kubernetes.io/serviceaccount
+              oc login --server=https://kubernetes.default.svc --token="$(cat $sa/token)" \
+                --certificate-authority=$sa/ca.crt >/dev/null
+              git clone -q --depth 1 --branch "$REPO_REVISION" "$REPO_URL" "$HOME/repo"
+              cd "$HOME/repo"
+              ./setup.sh
+              tools/userinfo.sh "$USERINFO_NS"
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {memory: 1Gi}

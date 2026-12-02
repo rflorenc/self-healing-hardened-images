@@ -9,5 +9,5 @@ metadata:
     demo.redhat.com/application: "self-healing-images"
 data:
   demo_title: "Self-healing hardened images on OpenShift"
-  status: "Catalog chart skeleton: components are being added."
+  status: "Installing the demo, about 75 minutes. Access details appear here when it is ready."
   cluster_domain: {{ .Values.deployer.domain | quote }}

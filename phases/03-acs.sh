@@ -12,7 +12,7 @@ say "Central in namespace $ACS_NS"
 mkns "$ACS_NS"
 if ! oc get secret central-admin-password -n "$ACS_NS" >/dev/null 2>&1; then
   oc create secret generic central-admin-password -n "$ACS_NS" \
-     --from-literal=password="$(openssl rand -base64 18 | tr -d '/+=')" >/dev/null
+     --from-literal=password="$(rand_hex 12)" >/dev/null
 fi
 if [ -z "$existing" ]; then render manifests/03-acs/central.yaml ACS_NS ACS_CLUSTER | oc apply -f - >/dev/null
 else

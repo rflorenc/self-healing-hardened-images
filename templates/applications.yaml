@@ -17,12 +17,13 @@ metadata:
 spec:
   project: {{ $root.Values.argocd.project }}
   source:
-    repoURL: {{ required "gitops.repoURL is injected by the catalog" $root.Values.gitops.repoURL }}
+    repoURL: {{ required "gitops.repoURL is required" $root.Values.gitops.repoURL }}
     targetRevision: {{ $root.Values.gitops.revision }}
     path: {{ printf "%s/components/%s" ($root.Values.gitops.path | trimSuffix "/") $name | trimPrefix "./" }}
     helm:
       valuesObject:
         deployer: {{ $root.Values.deployer | toJson }}
+        gitops: {{ $root.Values.gitops | toJson }}
         component: {{ $c | toJson }}
   destination:
     server: https://kubernetes.default.svc

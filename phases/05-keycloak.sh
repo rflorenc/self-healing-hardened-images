@@ -7,13 +7,13 @@ PG_NS=$KC_NS; PG_DB=keycloak
 fill() { render "$1" KC_NS KC_HOST PG_NS PG_DB; }
 secret() {  # secret <name> <key>: generated random value, created once
   oc get secret "$1" -n "$KC_NS" >/dev/null 2>&1 || oc create secret generic "$1" -n "$KC_NS" \
-    --from-literal="$2"="$(openssl rand -hex 24)" >/dev/null
+    --from-literal="$2"="$(rand_hex 24)" >/dev/null
 }
 
 say "PostgreSQL for Keycloak"
 mkns "$KC_NS"
 oc get secret postgres -n "$KC_NS" >/dev/null 2>&1 || oc create secret generic postgres -n "$KC_NS" \
-  --from-literal=username=keycloak --from-literal=password="$(openssl rand -hex 24)" >/dev/null
+  --from-literal=username=keycloak --from-literal=password="$(rand_hex 24)" >/dev/null
 fill manifests/common/postgres.yaml | oc apply -f - >/dev/null
 oc rollout status statefulset/postgres -n "$KC_NS" --timeout=300s >/dev/null || die "PostgreSQL not ready: oc get pods -n $KC_NS"
 ok "PostgreSQL ready"

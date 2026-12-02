@@ -1,11 +1,10 @@
-# deployer.* and gitops.* are injected by the catalog
-
+# deployer.* and argocd.project are injected by the catalog
 deployer:
   domain: ""
   apiUrl: ""
 
 gitops:
-  repoURL: ""
+  repoURL: https://github.com/rflorenc/self-healing-hardened-images.git
   revision: main
   path: "."
 
@@ -13,8 +12,12 @@ argocd:
   namespace: openshift-gitops
   project: default
 
-# each component is a child Argo CD Application; enable it once it is built
 components:
   bootstrap:
     enabled: true
     namespace: self-healing-demo
+    wave: "0"
+  installer:
+    enabled: true
+    namespace: self-healing-installer
+    wave: "1"

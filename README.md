@@ -46,7 +46,7 @@ Requirements:
 - outbound access to quay.io, registry.access.redhat.com, registry.redhat.io, security.access.redhat.com
 - a route certificate the nodes trust (nodes pull the demo images from Quay's route); the first step
   prints the fix if it is not publicly trusted
-- on the laptop: `oc`, `git`, `curl`, `python3`, `openssl`
+- on the laptop: `oc`, `git`, `curl`, `python3`
 
 ```bash
 oc login --server=https://api.<cluster>:6443 -u <cluster-admin>

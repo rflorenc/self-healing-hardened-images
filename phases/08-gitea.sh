@@ -42,9 +42,9 @@ collab() {  # direct write access: team permissions break the approval whitelist
 }
 
 say "users pipeline-bot and approver"
-user pipeline-bot "$(openssl rand -base64 24 | tr -d '/+=')"
+user pipeline-bot "$(rand_hex 16)"
 if ! oc get secret gitea-approver -n cve-demo-ci >/dev/null 2>&1; then
-  pw=$(openssl rand -base64 12 | tr -d '/+=')
+  pw=$(rand_hex 8)
   user approver "$pw"
   gitea -X PATCH "$GITEA_URL/api/v1/admin/users/approver" -d "{\"login_name\":\"approver\",\"source_id\":0,\"password\":\"$pw\",\"must_change_password\":false}" -o /dev/null
   oc create secret generic gitea-approver -n cve-demo-ci --from-literal=username=approver --from-literal=password="$pw" >/dev/null
@@ -55,7 +55,7 @@ collab approver gitops
 if [ "$(oc get secret gitea-token -n cve-demo-ci -o jsonpath='{.data.username}' 2>/dev/null | base64 -d)" != pipeline-bot ]; then
   say "token for pipeline-bot (secret cve-demo-ci/gitea-token)"
   # token creation needs the user's own basic auth: a fresh random password, never stored
-  botpw=$(openssl rand -base64 24 | tr -d '/+=')
+  botpw=$(rand_hex 16)
   gitea -X PATCH "$GITEA_URL/api/v1/admin/users/pipeline-bot" \
       -d "{\"login_name\":\"pipeline-bot\",\"source_id\":0,\"password\":\"$botpw\",\"must_change_password\":false}" -o /dev/null
   token=$(curl -sS -u "pipeline-bot:$botpw" -H 'Content-Type: application/json' -X POST "$GITEA_URL/api/v1/users/pipeline-bot/tokens" \

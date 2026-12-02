@@ -32,7 +32,7 @@ ok "Quay ready: https://$host"
 
 if ! oc get secret quay-admin -n "$QUAY_NS" >/dev/null 2>&1; then
   say "first Quay user: quayadmin (superuser)"
-  pw=$(openssl rand -base64 18 | tr -d '/+=')
+  pw=$(rand_hex 12)
   token=$(curl -sS -m 30 -H 'Content-Type: application/json' -X POST "https://$host/api/v1/user/initialize" \
     -d "{\"username\":\"quayadmin\",\"password\":\"$pw\",\"email\":\"quayadmin@cve-demo.local\",\"access_token\":true}" \
     | python3 -c 'import sys,json; print(json.load(sys.stdin).get("access_token",""))')

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: self-healing-installer
+description: Runs setup.sh in the cluster for a catalog order
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -5,7 +5,7 @@ fail=0
 bad() { warn "$1"; printf '    fix: %s\n' "$2" >&2; fail=1; }
 
 say "Local tools"
-for t in oc git curl python3 openssl; do
+for t in oc git curl python3; do
   command -v "$t" >/dev/null 2>&1 || bad "missing local tool: $t" "install $t"
 done
 

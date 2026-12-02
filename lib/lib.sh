@@ -59,6 +59,8 @@ wait_until() {  # wait_until <seconds> <command...>: poll every 10 s
 }
 
 http_code() { curl -sk -o /dev/null -w '%{http_code}' -m 10 "$@"; }
+rand_hex() { python3 -c 'import secrets,sys; print(secrets.token_hex(int(sys.argv[1])))' "$1"; }
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 
 # installed CSV phase of an operator, looked up through its Subscription
 csv_phase() {  # csv_phase <package>

@@ -124,7 +124,7 @@ done
 ok "Argo CD ready"
 
 apps() { render manifests/10-gitops/applications.yaml GITEA_INTERNAL_URL APP_IMAGE | oc apply -f - >/dev/null; }
-app_sum() { shasum -a 256 demo/repos/app/app.py | cut -c1-12; }
+app_sum() { sha256 demo/repos/app/app.py | cut -c1-12; }
 app_changed() {  # the baseline was built from another demo/repos/app/app.py
   [ "$(oc get cm demo-baseline -n cve-demo-ci -o jsonpath='{.data.app}' 2>/dev/null)" != "$(app_sum)" ]
 }
@@ -259,7 +259,7 @@ done | sort -u)
 n=$(printf '%s\n' "$cves" | grep -c . || true)
 [ "$n" -gt 0 ] || die "ACS returned no CVEs for the demo images"
 patterns=$(printf '%s\n' "$cves" | python3 -c 'import sys,json,re; print(json.dumps([re.escape(c.strip())+r"\.json$" for c in sys.stdin if c.strip()]))')
-sum=$(printf '%s' "$patterns" | shasum -a 256 | cut -c1-8)
+sum=$(printf '%s' "$patterns" | sha256 | cut -c1-8)
 name="redhat-vex-demo-$sum"
 
 existing=$(tpa_api GET /api/v3/importer | python3 -c 'import sys,json; [print(i["name"]) for i in json.load(sys.stdin)]')

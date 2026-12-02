@@ -6,7 +6,7 @@ KC_HOST="keycloak-$KC_NS.$DOMAIN"
 TPA_HOST="server-$TPA_NS.$DOMAIN"
 gen() {  # gen <namespace> <secret> <key>: random value, created once
   oc get secret "$2" -n "$1" >/dev/null 2>&1 || oc create secret generic "$2" -n "$1" \
-    --from-literal="$3"="$(openssl rand -hex 24)" >/dev/null
+    --from-literal="$3"="$(rand_hex 24)" >/dev/null
 }
 
 say "Keycloak realm tpa"
@@ -27,7 +27,7 @@ ok "realm tpa: https://$KC_HOST/realms/tpa"
 
 say "PostgreSQL and NooBaa bucket for Trusted Profile Analyzer"
 oc get secret postgres -n "$TPA_NS" >/dev/null 2>&1 || oc create secret generic postgres -n "$TPA_NS" \
-  --from-literal=username=trustify --from-literal=password="$(openssl rand -hex 24)" >/dev/null
+  --from-literal=username=trustify --from-literal=password="$(rand_hex 24)" >/dev/null
 PG_NS=$TPA_NS; PG_DB=trustify
 render manifests/common/postgres.yaml PG_NS PG_DB | oc apply -f - >/dev/null
 cat <<EOF | oc apply -f - >/dev/null
