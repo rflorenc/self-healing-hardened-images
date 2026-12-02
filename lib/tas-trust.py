@@ -2,7 +2,9 @@
 import base64, json, ssl, sys, textwrap, urllib.request
 
 tuf, cafile = sys.argv[1].rstrip('/'), sys.argv[2]
-ctx = ssl.create_default_context(cafile=cafile)
+# public roots for routes with a public certificate, plus the cluster CA for self-signed ingress
+ctx = ssl.create_default_context()
+ctx.load_verify_locations(cafile=cafile)
 
 
 def get(path):
