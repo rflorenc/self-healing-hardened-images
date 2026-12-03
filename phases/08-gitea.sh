@@ -17,8 +17,13 @@ done
 ok "Gitea ready: https://$host"
 
 oc apply -f manifests/10-gitops/namespaces.yaml >/dev/null   # tokens go to cve-demo-ci
-. lib/env.sh   # Gitea route and admin credentials exist now
-[ -n "$GITEA_USER" ] && [ -n "$GITEA_PASS" ] || die "Gitea admin credentials not found in namespace $GITEA_NS"
+# the operator publishes the admin password shortly after the API answers
+for _ in $(seq 1 30); do
+  . lib/env.sh
+  [ -n "$GITEA_USER" ] && [ -n "$GITEA_PASS" ] && break
+  sleep 10
+done
+[ -n "$GITEA_USER" ] && [ -n "$GITEA_PASS" ] || die "Gitea admin credentials not found in namespace $GITEA_NS after 5 minutes"
 code() { curl -s -o /dev/null -w '%{http_code}' -u "$GITEA_USER:$GITEA_PASS" "$1"; }
 
 say "organisation $GITEA_ORG and repositories"
